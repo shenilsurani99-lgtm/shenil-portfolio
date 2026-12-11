@@ -176,7 +176,8 @@ async function load(){
   if(!t){show("login");return}
   try{
     const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${PATH}?t=${Date.now()}`,{headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github.raw+json"},cache:"no-store"});
-    if(r.status===401||r.status===403){localStorage.removeItem(KEY);show("login","That key was rejected. Check it has Contents: Read-only on hr-mailer.");return}
+    if(r.status===401){localStorage.removeItem(KEY);show("login","GitHub says this key is invalid (401): it was mistyped, cut off, deleted or regenerated. Copy the full github_pat_… key again and paste it.");return}
+    if(r.status===403){localStorage.removeItem(KEY);show("login","Key is valid but not allowed (403): give it Contents: Read-only on hr-mailer.");return}
     if(r.status===404){
       const repo=await fetch(`https://api.github.com/repos/${REPO}`,{headers:{Authorization:"Bearer "+t}});
       show("login",repo.ok?"Key works, but no data file yet. It appears after the next automation run."
