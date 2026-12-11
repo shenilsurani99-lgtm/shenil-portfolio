@@ -36,6 +36,7 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18p
 header h1{font-size:20px;margin-right:auto}
 .pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12.5px;border:1px solid var(--line2);background:var(--surface-1);color:var(--text-secondary)}
 .pill i{width:8px;height:8px;border-radius:50%}
+.btn:disabled{opacity:.6;cursor:wait}
 .btn{padding:7px 13px;border-radius:9px;border:1px solid var(--line2);background:var(--surface-1);color:var(--text-primary)}
 .btn:hover{border-color:var(--accent)}
 
@@ -158,7 +159,7 @@ header h1{font-size:20px;margin-right:auto}
       <div class="scroll" style="max-height:260px"><table class="tbl" id="al"></table></div>
     </div>
   </div>
-  <div class="foot">Data refreshes after every automation run (weekdays, hourly 10:47–18:47 IST). This page re-checks every 5 minutes.</div>
+  <div class="foot">Data refreshes after every automation run (weekdays, hourly 10:47 am–5:47 pm IST, plus Saturday 12:11 pm). This page re-checks every 5 minutes.</div>
 </div></div>
 
 <script>
@@ -255,7 +256,9 @@ function emails(){
 
 $("#lf").onsubmit=e=>{e.preventDefault();localStorage.setItem(KEY,$("#tok").value.trim());$("#err").textContent="Loading…";load()};
 $("#logout").onclick=()=>{localStorage.removeItem(KEY);D=null;show("login")};
-$("#refresh").onclick=load;$("#q").oninput=emails;
+$("#refresh").onclick=async()=>{const b=$("#refresh"),old=D&&D.updated;b.disabled=true;b.textContent="↻ Checking…";await load();b.disabled=false;
+  b.textContent=D&&D.updated!==old?"✓ New data loaded":"✓ Up to date";setTimeout(()=>b.textContent="↻ Refresh",3000);
+  $("#updated").textContent="Data from "+ist(D.updated)+" IST · checked "+new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})};$("#q").oninput=emails;
 addEventListener("resize",()=>D&&daily());
 setInterval(()=>{if(D&&!document.hidden)load()},300000);
 load();
