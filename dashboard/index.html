@@ -177,7 +177,11 @@ async function load(){
   try{
     const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${PATH}?t=${Date.now()}`,{headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github.raw+json"},cache:"no-store"});
     if(r.status===401||r.status===403){localStorage.removeItem(KEY);show("login","That key was rejected. Check it has Contents: Read-only on hr-mailer.");return}
-    if(r.status===404){show("login","Connected, but no data yet: the first automation run hasn't saved dashboard data. Try again after the next run.");return}
+    if(r.status===404){
+      const repo=await fetch(`https://api.github.com/repos/${REPO}`,{headers:{Authorization:"Bearer "+t}});
+      show("login",repo.ok?"Key works, but no data file yet. It appears after the next automation run."
+        :"This key can't see the hr-mailer repo. Edit the key: Repository access → Only select repositories → add hr-mailer, and Contents: Read-only. Then paste it again.");
+      return}
     if(!r.ok)throw new Error("GitHub said "+r.status);
     D=await r.json();show("app");render();
   }catch(e){show("login","Couldn't load: "+e.message)}
